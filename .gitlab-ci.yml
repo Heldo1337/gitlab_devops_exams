@@ -1,0 +1,27 @@
+stages:
+  - build
+  - deploy
+
+variables:
+  IMAGE: heldo1337/gateway
+
+build:
+  stage: build
+  script:
+    - docker build -t $IMAGE:$CI_COMMIT_SHA ./gateway
+    - docker push $IMAGE:$CI_COMMIT_SHA
+
+deploy_dev:
+  stage: deploy
+  script:
+    - export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+    - helm upgrade --install app ./app -n dev
+
+deploy_prod:
+  stage: deploy
+  script:
+    - export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+    - helm upgrade --install app ./app -n prod
+  when: manual
+  only:
+    - main
