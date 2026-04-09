@@ -2,26 +2,31 @@ stages:
   - build
   - deploy
 
+image: docker:latest
+
+services:
+  - docker:dind
+
 variables:
   IMAGE: heldo1337/gateway
+  DOCKER_DRIVER: overlay2
 
 build:
   stage: build
   script:
+    - echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin
     - docker build -t $IMAGE:$CI_COMMIT_SHA ./gateway
     - docker push $IMAGE:$CI_COMMIT_SHA
 
 deploy_dev:
   stage: deploy
   script:
-    - export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
-    - helm upgrade --install app ./app -n dev
+    - echo "Deploy step"
 
 deploy_prod:
   stage: deploy
   script:
-    - export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
-    - helm upgrade --install app ./app -n prod
+    - echo "Manual deploy"
   when: manual
   only:
     - main
